@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lisa's Fiber Art Project Tracker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            margin: 20px 0;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .app-header h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .app-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .add-project-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .add-project-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-project-btn:active {
+            transform: translateY(0);
+        }
+
+        .search-container {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+
+        .search-clear:hover {
+            color: #667eea;
+        }
+
+        .search-clear.visible {
+            display: flex;
+        }
+
+        .search-results-info {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .search-results-info strong {
+            color: #667eea;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .no-results h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .no-results p {
+            font-size: 1.1rem;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .project-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .project-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .project-info {
+            margin-bottom: 12px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .project-info strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-in-progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-on-hold {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-planned {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-edit {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #5568d3;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+            font-size: 1.8rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .choice-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .choice-btn {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .choice-btn.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .choice-btn.secondary:hover {
+            box-shadow: 0 10px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pattern-guide {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .pattern-guide h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .pattern-section {
+            margin-bottom: 20px;
+        }
+
+        .pattern-section h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .pattern-section ul {
+            list-style-position: inside;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .pattern-section ol {
+            list-style-position: inside;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .pattern-section p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .video-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .video-info h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .video-info p {
+            color: #555;
+            margin: 5px 0;
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .video-thumbnail-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .project-thumbnail {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            object-fit: cover;
+            height: 200px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .steps-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .steps-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .steps-header h4 {
+            color: #667eea;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .reset-steps-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .reset-steps-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .steps-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            transition: all 0.2s;
+        }
+
+        .step-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .step-item.completed {
+            background: #f0f8ff;
+            border-color: #667eea;
+        }
+
+        .step-checkbox {
+            margin-right: 12px;
+            margin-top: 2px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            flex: 1;
+            color: #555;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .step-item.completed .step-text {
+            color: #888;
+            text-decoration: line-through;
+        }
+
+        .steps-progress {
+            font-size: 0.9rem;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .project-rating {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .rating-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .rating-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .star {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+            user-select: none;
+        }
+
+        .star:hover {
+            transform: scale(1.1);
+        }
+
+        .star.active {
+            color: #ffc107;
+        }
+
+        .star.half {
+            background: linear-gradient(90deg, #ffc107 50%, #ddd 50%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .favorite-btn.active {
+            color: #e91e63;
+            animation: heartBeat 0.3s;
+        }
+
+        .favorite-btn:not(.active) {
+            color: #ccc;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .project-header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .project-title-wrapper {
+            flex: 1;
+        }
+
+        .progress-pictures-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .progress-pictures-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-pictures-header h4 {
+            color: #667eea;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .upload-picture-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .upload-picture-btn:hover {
+            background: #5568d3;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .pictures-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .picture-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+            transition: all 0.2s;
+        }
+
+        .picture-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .picture-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .picture-delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .picture-item:hover .picture-delete-btn {
+            opacity: 1;
+        }
+
+        .picture-delete-btn:hover {
+            background: rgba(220, 53, 69, 1);
+        }
+
+        .picture-set-thumbnail-btn {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-weight: 500;
+        }
+
+        .picture-item:hover .picture-set-thumbnail-btn {
+            opacity: 1;
+        }
+
+        .picture-set-thumbnail-btn:hover {
+            background: rgba(102, 126, 234, 1);
+        }
+
+        .picture-item.thumbnail {
+            border: 3px solid #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        .thumbnail-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .picture-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .picture-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .picture-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .picture-modal-close:hover {
+            background: white;
+        }
+
+        .empty-pictures {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .app {
+                padding: 20px;
+            }
+
+            .app-header h1 {
+                font-size: 2rem;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="app-header">
+            <h1>🧶 Lisa's Fiber Art Project Tracker</h1>
+            <p>Keep track of all your crochet projects in one place</p>
+        </div>
+
+        <!-- API Key Configuration (hidden by default) -->
+        <div id="api-key-section" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="font-size: 1rem; color: #667eea; margin: 0;">OpenAI API Key (for PDF processing)</h3>
+                <button onclick="toggleApiKeySection()" style="background: none; border: none; color: #667eea; cursor: pointer; font-size: 0.9rem;">Hide</button>
+            </div>
+            <input 
+                type="password" 
+                id="openai-api-key" 
+                placeholder="sk-..." 
+                style="width: 100%; padding: 10px; border: 2px solid #e9ecef; border-radius: 6px; font-size: 0.9rem;"
+                onchange="saveApiKey()"
+            >
+            <p style="font-size: 0.85rem; color: #666; margin-top: 8px;">
+                Required for AI-powered PDF pattern extraction. Get your key from <a href="https://platform.openai.com/api-keys" target="_blank" style="color: #667eea;">OpenAI</a>
+            </p>
+        </div>
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button onclick="toggleApiKeySection()" style="background: #f0f0f0; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: #666;">
+                ⚙️ Configure AI API Key
+            </button>
+        </div>
+
+        <button class="add-project-btn" onclick="openChoiceModal()">+ Add New Project</button>
+
+        <div class="search-container">
+            <input 
+                type="text" 
+                id="search-input" 
+                class="search-input" 
+                placeholder="Search projects by name, yarn, pattern, hook size, status..."
+            >
+            <span class="search-icon">🔍</span>
+            <button class="search-clear" id="search-clear" title="Clear search">×</button>
+            <div class="search-results-info" id="search-results-info" style="display: none;"></div>
+        </div>
+
+        <div id="projects-container">
+            <div class="empty-state" id="empty-state">
+                <h2>No projects yet</h2>
+                <p>Click the button above to add your first crochet project!</p>
+            </div>
+            <div class="projects-grid" id="projects-grid"></div>
+            <div class="no-results hidden" id="no-results"></div>
+        </div>
+    </div>
+
+    <!-- Choice Modal -->
+    <div class="modal-overlay hidden" id="choice-modal" onclick="closeChoiceModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>How would you like to add a project?</h2>
+                <button class="close-btn" onclick="closeChoiceModal()">×</button>
+            </div>
+            <div class="choice-container">
+                <button class="choice-btn" onclick="openForm()">
+                    📝 Use Manual Form
+                </button>
+                <button class="choice-btn secondary" onclick="openYouTubeForm()">
+                    🎥 From YouTube Video
+                </button>
+                <button class="choice-btn" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);" onclick="openPdfForm()">
+                    📄 From PDF Pattern
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- YouTube URL Modal -->
+    <div class="modal-overlay hidden" id="youtube-modal" onclick="closeYouTubeForm()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Add Project from YouTube</h2>
+                <button class="close-btn" onclick="closeYouTubeForm()">×</button>
+            </div>
+            <form id="youtube-form" onsubmit="handleYouTubeSubmit(event)">
+                <div class="form-group">
+                    <label for="youtube-url">YouTube Video URL *</label>
+                    <input 
+                        type="url" 
+                        id="youtube-url" 
+                        name="youtube-url" 
+                        required 
+                        placeholder="https://www.youtube.com/watch?v=..."
+                    >
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">
+                        Paste the full YouTube video URL here
+                    </p>
+                </div>
+                <div id="youtube-loading" class="hidden">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Processing video and extracting pattern...</p>
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">
+                            This may take a minute
+                        </p>
+                    </div>
+                </div>
+                <div id="youtube-error" class="hidden"></div>
+                <div id="pattern-guide-container" class="hidden"></div>
+                <div class="form-actions" id="youtube-form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeYouTubeForm()">Cancel</button>
+                    <button type="submit" class="btn-submit">Process Video</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PDF Upload Modal -->
+    <div class="modal-overlay hidden" id="pdf-modal" onclick="closePdfForm()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Add Project from PDF</h2>
+                <button class="close-btn" onclick="closePdfForm()">×</button>
+            </div>
+            <form id="pdf-form" onsubmit="handlePdfFormSubmit(event)">
+                <div class="form-group">
+                    <label for="pdf-file">PDF Pattern File *</label>
+                    <div class="file-input-wrapper">
+                        <input 
+                            type="file" 
+                            id="pdf-file" 
+                            name="pdf-file"
+                            accept=".pdf,application/pdf"
+                            required
+                            onchange="handlePdfFileSelect(event)"
+                        >
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <button type="button" class="upload-picture-btn" onclick="document.getElementById('pdf-file').click()">
+                                📄 Choose PDF File
+                            </button>
+                            <span id="pdf-file-name-display" style="font-size: 0.9rem; color: #666;"></span>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">
+                        Upload a PDF pattern file to extract content and images
+                    </p>
+                </div>
+                <div id="pdf-loading" class="hidden">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Processing PDF and extracting pattern...</p>
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">
+                            This may take a minute
+                        </p>
+                    </div>
+                </div>
+                <div id="pdf-error" class="hidden"></div>
+                <div id="pdf-pattern-container" class="hidden"></div>
+                <div class="form-actions" id="pdf-form-actions">
+                    <button type="button" class="btn-cancel" onclick="closePdfForm()">Cancel</button>
+                    <button type="submit" class="btn-submit">Process PDF</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Form -->
+    <div class="modal-overlay hidden" id="modal-overlay" onclick="closeForm()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Project</h2>
+                <button class="close-btn" onclick="closeForm()">×</button>
+            </div>
+
+            <form id="project-form" onsubmit="handleSubmit(event)">
+                <div class="form-group">
+                    <label for="name">Project Name *</label>
+                    <input type="text" id="name" name="name" required placeholder="e.g., Granny Square Blanket">
+                </div>
+
+                <div class="form-group">
+                    <label for="pattern">Pattern/Design</label>
+                    <input type="text" id="pattern" name="pattern" placeholder="e.g., Granny Square Pattern">
+                </div>
+
+                <div class="form-group">
+                    <label for="yarn">Yarn</label>
+                    <input type="text" id="yarn" name="yarn" placeholder="e.g., Red Heart Super Saver, Medium 4">
+                </div>
+
+                <div class="form-group">
+                    <label for="hookSize">Hook Size</label>
+                    <input type="text" id="hookSize" name="hookSize" placeholder="e.g., 5.5mm / I-9">
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="planned">Planned</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="on-hold">On Hold</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="progress">Progress (%)</label>
+                    <input type="number" id="progress" name="progress" min="0" max="100" value="0" placeholder="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" name="startDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="completionDate">Completion Date</label>
+                    <input type="date" id="completionDate" name="completionDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="sourceUrl">Source URL</label>
+                    <input type="url" id="sourceUrl" name="sourceUrl" placeholder="https://example.com/pattern">
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">
+                        Link to the pattern source (website, blog, etc.)
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="patternPdf">Pattern PDF</label>
+                    <div class="file-input-wrapper">
+                        <input 
+                            type="file" 
+                            id="patternPdf" 
+                            name="patternPdf"
+                            accept=".pdf,application/pdf"
+                            onchange="handlePdfUpload(event)"
+                        >
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <button type="button" class="upload-picture-btn" onclick="document.getElementById('patternPdf').click()">
+                                📄 Choose PDF File
+                            </button>
+                            <span id="pdf-file-name" style="font-size: 0.9rem; color: #666;"></span>
+                            <button type="button" id="pdf-remove-btn" class="btn-delete" style="display: none; padding: 5px 10px; font-size: 0.85rem;" onclick="removePdfFile()">Remove</button>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">
+                        Upload a PDF pattern file (max 5MB)
+                    </p>
+                    <div id="pdf-preview" style="display: none; margin-top: 10px;">
+                        <a id="pdf-preview-link" href="#" target="_blank" style="color: #667eea; text-decoration: none;">
+                            📄 View uploaded PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="notes" placeholder="Any additional notes about your project..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeForm()">Cancel</button>
+                    <button type="submit" class="btn-submit" id="submit-btn">Add Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'crochet-projects';
+        let editingProjectId = null;
+        let currentVideoData = null;
+        let searchQuery = '';
+        let currentPdfData = null;
+        let currentPdfFileName = null;
+        let currentPdfFormData = null;
+
+        // Load projects on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProjects();
+            setupSearch();
+            loadApiKey();
+        });
+
+        function toggleApiKeySection() {
+            const section = document.getElementById('api-key-section');
+            section.style.display = section.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function saveApiKey() {
+            const apiKey = document.getElementById('openai-api-key').value;
+            if (apiKey) {
+                localStorage.setItem('openai-api-key', apiKey);
+            }
+        }
+
+        function loadApiKey() {
+            const apiKey = localStorage.getItem('openai-api-key');
+            if (apiKey) {
+                document.getElementById('openai-api-key').value = apiKey;
+            }
+        }
+
+        function getApiKey() {
+            return localStorage.getItem('openai-api-key');
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById('search-input');
+            const searchClear = document.getElementById('search-clear');
+            
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value.trim();
+                    updateSearchClear();
+                    renderProjects();
+                });
+
+                searchInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        clearSearch();
+                    }
+                });
+            }
+
+            if (searchClear) {
+                searchClear.addEventListener('click', clearSearch);
+            }
+        }
+
+        function updateSearchClear() {
+            const searchClear = document.getElementById('search-clear');
+            if (searchClear) {
+                if (searchQuery.length > 0) {
+                    searchClear.classList.add('visible');
+                } else {
+                    searchClear.classList.remove('visible');
+                }
+            }
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.value = '';
+                searchQuery = '';
+                updateSearchClear();
+                renderProjects();
+            }
+        }
+
+        function searchProjects(projects, query) {
+            if (!query) return projects;
+
+            const searchTerms = query.toLowerCase().split(/\s+/).filter(term => term.length > 0);
+            
+            return projects.filter(project => {
+                // Search across multiple fields
+                const searchableText = [
+                    project.name || '',
+                    project.pattern || '',
+                    project.yarn || '',
+                    project.hookSize || '',
+                    project.notes || '',
+                    project.status || '',
+                    getStatusLabel(project.status) || '',
+                    project.sourceUrl || '',
+                    project.patternPdf ? (project.patternPdf.fileName || '') : ''
+                ].join(' ').toLowerCase();
+
+                // Check if all search terms are found
+                return searchTerms.every(term => searchableText.includes(term));
+            });
+        }
+
+        function getProjects() {
+            const projects = localStorage.getItem(STORAGE_KEY);
+            return projects ? JSON.parse(projects) : [];
+        }
+
+        function saveProjects(projects) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+        }
+
+        function openChoiceModal() {
+            closeAllModals();
+            document.getElementById('choice-modal').classList.remove('hidden');
+        }
+
+        function closeChoiceModal() {
+            document.getElementById('choice-modal').classList.add('hidden');
+        }
+
+        function openYouTubeForm() {
+            closeAllModals();
+            document.getElementById('youtube-modal').classList.remove('hidden');
+            document.getElementById('youtube-form').reset();
+            document.getElementById('pattern-guide-container').classList.add('hidden');
+            document.getElementById('youtube-error').classList.add('hidden');
+            currentVideoData = null;
+        }
+
+        function closeYouTubeForm() {
+            document.getElementById('youtube-modal').classList.add('hidden');
+            document.getElementById('youtube-form').reset();
+            document.getElementById('pattern-guide-container').classList.add('hidden');
+            document.getElementById('youtube-error').classList.add('hidden');
+            document.getElementById('youtube-loading').classList.add('hidden');
+            currentVideoData = null;
+        }
+
+        function openPdfForm() {
+            closeAllModals();
+            document.getElementById('pdf-modal').classList.remove('hidden');
+            document.getElementById('pdf-form').reset();
+            document.getElementById('pdf-pattern-container').classList.add('hidden');
+            document.getElementById('pdf-error').classList.add('hidden');
+            document.getElementById('pdf-file-name-display').textContent = '';
+            currentPdfFormData = null;
+        }
+
+        function closePdfForm() {
+            document.getElementById('pdf-modal').classList.add('hidden');
+            document.getElementById('pdf-form').reset();
+            document.getElementById('pdf-pattern-container').classList.add('hidden');
+            document.getElementById('pdf-error').classList.add('hidden');
+            document.getElementById('pdf-loading').classList.add('hidden');
+            document.getElementById('pdf-file-name-display').textContent = '';
+            currentPdfFormData = null;
+        }
+
+        function closeAllModals() {
+            document.getElementById('choice-modal').classList.add('hidden');
+            document.getElementById('youtube-modal').classList.add('hidden');
+            document.getElementById('pdf-modal').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        function openForm(project = null) {
+            closeAllModals();
+            const modal = document.getElementById('modal-overlay');
+            const form = document.getElementById('project-form');
+            const title = document.getElementById('modal-title');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (project) {
+                editingProjectId = project.id;
+                title.textContent = 'Edit Project';
+                submitBtn.textContent = 'Update Project';
+                
+                document.getElementById('name').value = project.name || '';
+                document.getElementById('pattern').value = project.pattern || '';
+                document.getElementById('yarn').value = project.yarn || '';
+                document.getElementById('hookSize').value = project.hookSize || '';
+                document.getElementById('status').value = project.status || 'planned';
+                document.getElementById('progress').value = project.progress || 0;
+                document.getElementById('notes').value = project.notes || '';
+                document.getElementById('startDate').value = project.startDate || '';
+                document.getElementById('completionDate').value = project.completionDate || '';
+                document.getElementById('sourceUrl').value = project.sourceUrl || '';
+                
+                // Handle PDF
+                if (project.patternPdf) {
+                    currentPdfData = project.patternPdf.data;
+                    currentPdfFileName = project.patternPdf.fileName || 'pattern.pdf';
+                    updatePdfPreview();
+                } else {
+                    currentPdfData = null;
+                    currentPdfFileName = null;
+                    resetPdfPreview();
+                }
+            } else {
+                editingProjectId = null;
+                title.textContent = 'Add New Project';
+                submitBtn.textContent = 'Add Project';
+                form.reset();
+                currentPdfData = null;
+                currentPdfFileName = null;
+                resetPdfPreview();
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeForm() {
+            const modal = document.getElementById('modal-overlay');
+            modal.classList.add('hidden');
+            editingProjectId = null;
+            document.getElementById('project-form').reset();
+            currentPdfData = null;
+            currentPdfFileName = null;
+            resetPdfPreview();
+        }
+
+        function handlePdfUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Check if file is a PDF
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Please upload a PDF file.');
+                event.target.value = '';
+                return;
+            }
+
+            // Check file size (limit to 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('PDF size must be less than 5MB. Please compress the PDF and try again.');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentPdfData = e.target.result;
+                currentPdfFileName = file.name;
+                updatePdfPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updatePdfPreview() {
+            const fileNameSpan = document.getElementById('pdf-file-name');
+            const removeBtn = document.getElementById('pdf-remove-btn');
+            const previewDiv = document.getElementById('pdf-preview');
+            const previewLink = document.getElementById('pdf-preview-link');
+
+            if (currentPdfData && currentPdfFileName) {
+                fileNameSpan.textContent = currentPdfFileName;
+                removeBtn.style.display = 'inline-block';
+                previewDiv.style.display = 'block';
+                previewLink.href = currentPdfData;
+            } else {
+                resetPdfPreview();
+            }
+        }
+
+        function resetPdfPreview() {
+            const fileNameSpan = document.getElementById('pdf-file-name');
+            const removeBtn = document.getElementById('pdf-remove-btn');
+            const previewDiv = document.getElementById('pdf-preview');
+            const pdfInput = document.getElementById('patternPdf');
+
+            fileNameSpan.textContent = '';
+            removeBtn.style.display = 'none';
+            previewDiv.style.display = 'none';
+            if (pdfInput) {
+                pdfInput.value = '';
+            }
+        }
+
+        function removePdfFile() {
+            currentPdfData = null;
+            currentPdfFileName = null;
+            resetPdfPreview();
+        }
+
+        function handlePdfFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('pdf-file-name-display').textContent = file.name;
+            }
+        }
+
+        async function handlePdfFormSubmit(event) {
+            event.preventDefault();
+            const fileInput = document.getElementById('pdf-file');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showPdfError('Please select a PDF file.');
+                return;
+            }
+
+            // Check file size (limit to 10MB for processing)
+            if (file.size > 10 * 1024 * 1024) {
+                showPdfError('PDF size must be less than 10MB. Please compress the PDF and try again.');
+                return;
+            }
+
+            // Check for API key
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                const proceed = confirm('No OpenAI API key found. AI extraction requires an API key for best results.\n\nClick OK to use basic extraction, or Cancel to configure API key first.');
+                if (!proceed) {
+                    toggleApiKeySection();
+                    return;
+                }
+            }
+
+            const loadingDiv = document.getElementById('pdf-loading');
+            const errorDiv = document.getElementById('pdf-error');
+            const patternContainer = document.getElementById('pdf-pattern-container');
+            const formActions = document.getElementById('pdf-form-actions');
+
+            // Show loading
+            loadingDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            patternContainer.classList.add('hidden');
+            formActions.classList.add('hidden');
+
+            // Update loading message
+            const loadingText = loadingDiv.querySelector('p');
+            if (loadingText) {
+                loadingText.textContent = apiKey 
+                    ? 'Processing PDF with AI and extracting pattern...' 
+                    : 'Processing PDF and extracting pattern...';
+            }
+
+            try {
+                // Process the PDF
+                const result = await processPdfFile(file);
+                currentPdfFormData = result;
+
+                // Display the pattern guide
+                displayPdfPatternGuide(result);
+                patternContainer.classList.remove('hidden');
+                formActions.classList.remove('hidden');
+            } catch (error) {
+                showPdfError(error.message || 'Failed to process PDF. Please try again.');
+            } finally {
+                loadingDiv.classList.add('hidden');
+            }
+        }
+
+        async function processPdfFile(file) {
+            // Set up pdf.js
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            
+            let fullText = '';
+            const images = [];
+            const imagePromises = [];
+
+            // Process each page
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                
+                // Extract text
+                const textContent = await page.getTextContent();
+                const pageText = textContent.items.map(item => item.str).join(' ');
+                fullText += pageText + '\n\n';
+
+                // Extract images by rendering page to canvas
+                try {
+                    const viewport = page.getViewport({ scale: 2.0 });
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+
+                    await page.render({
+                        canvasContext: context,
+                        viewport: viewport
+                    }).promise;
+
+                    // Convert canvas to image
+                    const imageData = canvas.toDataURL('image/png');
+                    if (imageData && imageData !== 'data:,') {
+                        images.push({
+                            data: imageData,
+                            page: pageNum,
+                            isPageImage: true
+                        });
+                    }
+                } catch (e) {
+                    // If page rendering fails, try to extract individual images
+                    try {
+                        const operatorList = await page.getOperatorList();
+                        const imagePromises = [];
+                        
+                        for (let i = 0; i < operatorList.fnArray.length; i++) {
+                            const op = operatorList.fnArray[i];
+                            if (op === pdfjsLib.OPS.paintImageXObject || 
+                                op === pdfjsLib.OPS.paintJpegXObject ||
+                                op === pdfjsLib.OPS.paintInlineImageXObject) {
+                                const imageIndex = operatorList.argsArray[i][0];
+                                imagePromises.push(
+                                    page.objs.get(imageIndex).then(img => {
+                                        if (img && img.data) {
+                                            return {
+                                                data: img.data,
+                                                page: pageNum
+                                            };
+                                        }
+                                        return null;
+                                    }).catch(() => null)
+                                );
+                            }
+                        }
+                        
+                        const extractedImages = await Promise.all(imagePromises);
+                        extractedImages.forEach(img => {
+                            if (img) {
+                                images.push(img);
+                            }
+                        });
+                    } catch (e2) {
+                        // Skip if extraction fails
+                    }
+                }
+            }
+
+            // Process images to convert to base64
+            const processedImages = [];
+            for (const img of images) {
+                const processed = await processImageData(img.data, img.isPageImage);
+                if (processed) {
+                    processedImages.push({
+                        data: processed,
+                        page: img.page
+                    });
+                }
+            }
+
+            // Process text to extract pattern information using AI
+            const patternGuide = await extractPatternFromTextWithAI(fullText);
+
+            return {
+                fileName: file.name,
+                text: fullText,
+                images: processedImages,
+                patternGuide: patternGuide
+            };
+        }
+
+        async function extractPatternFromTextWithAI(text) {
+            const apiKey = getApiKey();
+            
+            if (!apiKey) {
+                // Fallback to basic extraction if no API key
+                return extractPatternFromText(text);
+            }
+
+            try {
+                // Truncate text if too long (OpenAI has token limits)
+                const maxLength = 12000; // Leave room for prompt
+                const truncatedText = text.length > maxLength 
+                    ? text.substring(0, maxLength) + '\n\n[... text truncated ...]'
+                    : text;
+
+                const prompt = `Analyze this crochet pattern PDF text and extract structured information. Return a JSON object with the following structure:
+
+{
+  "materials": ["item1", "item2", ...],
+  "skillLevel": "Beginner/Intermediate/Advanced",
+  "estimatedTime": "time estimate",
+  "yarnRecommendation": "yarn details",
+  "hookRecommendation": "hook size details",
+  "instructions": ["step 1", "step 2", "step 3", ...],
+  "tips": ["tip 1", "tip 2", ...]
+}
+
+Important:
+- Extract ALL step-by-step instructions as individual items in the instructions array
+- Each instruction should be a complete, actionable step
+- Organize instructions in the order they appear in the pattern
+- Include stitch counts, round/row numbers, and specific techniques
+- Extract materials list if present
+- Extract yarn and hook recommendations if mentioned
+- Return ONLY valid JSON, no additional text
+
+PDF Text:
+${truncatedText}`;
+
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-4o-mini',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'You are an expert at analyzing crochet patterns and extracting structured information. Always return valid JSON only.'
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 2000
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `API error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const content = data.choices[0].message.content.trim();
+                
+                // Remove markdown code blocks if present
+                let jsonText = content;
+                if (content.startsWith('```')) {
+                    jsonText = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+                }
+
+                const patternGuide = JSON.parse(jsonText);
+
+                // Validate and set defaults
+                return {
+                    materials: Array.isArray(patternGuide.materials) && patternGuide.materials.length > 0
+                        ? patternGuide.materials
+                        : ['Yarn', 'Crochet hook', 'Scissors', 'Yarn needle'],
+                    skillLevel: patternGuide.skillLevel || 'Intermediate',
+                    estimatedTime: patternGuide.estimatedTime || 'Varies',
+                    instructions: Array.isArray(patternGuide.instructions) && patternGuide.instructions.length > 0
+                        ? patternGuide.instructions
+                        : ['See PDF for full instructions'],
+                    tips: Array.isArray(patternGuide.tips) ? patternGuide.tips : [],
+                    yarnRecommendation: patternGuide.yarnRecommendation || 'See PDF for yarn recommendations',
+                    hookRecommendation: patternGuide.hookRecommendation || 'See PDF for hook size recommendations'
+                };
+            } catch (error) {
+                console.error('AI extraction error:', error);
+                // Fallback to basic extraction
+                alert('AI extraction failed. Using basic extraction. Error: ' + error.message);
+                return extractPatternFromText(text);
+            }
+        }
+
+        // Helper function to convert image data to base64 (if needed)
+        async function processImageData(imageData, isPageImage) {
+            if (isPageImage) {
+                // Already a data URL
+                return imageData;
+            }
+            
+            // Try to convert raw image data
+            try {
+                if (imageData instanceof Uint8Array || imageData instanceof ArrayBuffer) {
+                    const blob = new Blob([imageData], { type: 'image/png' });
+                    return await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.readAsDataURL(blob);
+                    });
+                }
+                return imageData;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function extractPatternFromText(text) {
+            // Simple pattern extraction - in production, you'd use AI
+            // For now, we'll create a structured guide from the text
+            
+            const lines = text.split('\n').filter(line => line.trim().length > 0);
+            
+            // Try to identify materials, instructions, etc.
+            const materials = [];
+            const instructions = [];
+            let skillLevel = 'Intermediate';
+            let estimatedTime = 'Varies';
+            let yarnRecommendation = '';
+            let hookRecommendation = '';
+
+            // Look for common patterns
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].toLowerCase();
+                
+                if (line.includes('materials') || line.includes('supplies') || line.includes('you will need')) {
+                    // Next few lines might be materials
+                    for (let j = i + 1; j < Math.min(i + 10, lines.length); j++) {
+                        if (lines[j].trim() && !lines[j].toLowerCase().includes('instructions')) {
+                            materials.push(lines[j].trim());
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                
+                if (line.includes('hook') && (line.includes('mm') || line.includes('size'))) {
+                    hookRecommendation = lines[i].trim();
+                }
+                
+                if (line.includes('yarn') || line.includes('weight')) {
+                    yarnRecommendation = lines[i].trim();
+                }
+                
+                if (line.includes('skill') || line.includes('level') || line.includes('difficulty')) {
+                    skillLevel = lines[i].trim();
+                }
+                
+                if (line.includes('round') || line.includes('row') || line.includes('step') || 
+                    line.match(/^\d+[\.\)]/) || line.includes('chain') || line.includes('single crochet') ||
+                    line.includes('double crochet') || line.includes('sc') || line.includes('dc')) {
+                    instructions.push(lines[i].trim());
+                }
+            }
+
+            // If no materials found, add default
+            if (materials.length === 0) {
+                materials.push('Yarn', 'Crochet hook', 'Scissors', 'Yarn needle');
+            }
+
+            // If no instructions found, use first few meaningful lines
+            if (instructions.length === 0) {
+                instructions.push(...lines.slice(0, Math.min(10, lines.length)).filter(l => l.trim().length > 20));
+            }
+
+            return {
+                materials: materials.length > 0 ? materials : ['Yarn', 'Crochet hook', 'Scissors', 'Yarn needle'],
+                skillLevel: skillLevel,
+                estimatedTime: estimatedTime,
+                instructions: instructions.length > 0 ? instructions : ['See PDF for full instructions'],
+                tips: [],
+                yarnRecommendation: yarnRecommendation || 'See PDF for yarn recommendations',
+                hookRecommendation: hookRecommendation || 'See PDF for hook size recommendations'
+            };
+        }
+
+        function displayPdfPatternGuide(data) {
+            const container = document.getElementById('pdf-pattern-container');
+            const guide = data.patternGuide;
+
+            let imagesHtml = '';
+            if (data.images && data.images.length > 0) {
+                imagesHtml = `
+                    <div class="pattern-section">
+                        <h4>🖼️ Pattern Images</h4>
+                        <div class="pictures-gallery" style="margin-top: 15px;">
+                            ${data.images.map((img, idx) => `
+                                <div class="picture-item">
+                                    <img 
+                                        src="${escapeHtml(img.data)}" 
+                                        alt="Pattern image ${idx + 1}"
+                                        onclick="openPictureModal('${escapeHtml(img.data)}')"
+                                    >
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Create checklist for instructions
+            const instructionsHtml = guide.instructions && guide.instructions.length > 0
+                ? `
+                    <div class="steps-section" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e9ecef;">
+                        <div class="steps-header">
+                            <h4>📝 Pattern Instructions</h4>
+                        </div>
+                        <div class="steps-progress">
+                            <span id="pdf-instructions-progress">0 of ${guide.instructions.length} steps completed</span>
+                        </div>
+                        <ul class="steps-list" id="pdf-instructions-list">
+                            ${guide.instructions.map((step, index) => `
+                                <li class="step-item" id="pdf-step-${index}">
+                                    <input 
+                                        type="checkbox" 
+                                        class="step-checkbox" 
+                                        id="pdf-checkbox-${index}"
+                                        data-step-index="${index}"
+                                        onchange="updatePdfInstructionsProgress()"
+                                    >
+                                    <span class="step-text">${escapeHtml(step)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `
+                : '<div class="pattern-section"><p style="color: #999;">No instructions extracted from PDF.</p></div>';
+
+            container.innerHTML = `
+                <div class="video-info">
+                    <h4>📄 PDF Pattern Summary</h4>
+                    <p><strong>File:</strong> ${escapeHtml(data.fileName)}</p>
+                    <p>Pattern content extracted from PDF. Review the information below and save as a project.</p>
+                </div>
+                <div class="pattern-guide">
+                    <h3>🧶 Crochet Pattern Guide</h3>
+                    
+                    ${imagesHtml}
+                    
+                    <div class="pattern-section">
+                        <h4>📋 Materials Needed</h4>
+                        <ul>
+                            ${guide.materials.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="pattern-section">
+                        <h4>📊 Project Details</h4>
+                        <p><strong>Skill Level:</strong> ${escapeHtml(guide.skillLevel)}</p>
+                        <p><strong>Estimated Time:</strong> ${escapeHtml(guide.estimatedTime)}</p>
+                    </div>
+
+                    ${guide.yarnRecommendation ? `
+                    <div class="pattern-section">
+                        <h4>🧵 Yarn Recommendation</h4>
+                        <p>${escapeHtml(guide.yarnRecommendation)}</p>
+                    </div>
+                    ` : ''}
+
+                    ${guide.hookRecommendation ? `
+                    <div class="pattern-section">
+                        <h4>🪝 Hook Recommendation</h4>
+                        <p>${escapeHtml(guide.hookRecommendation)}</p>
+                    </div>
+                    ` : ''}
+
+                    ${instructionsHtml}
+                </div>
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn-cancel" onclick="closePdfForm()">Cancel</button>
+                    <button type="button" class="btn-submit" onclick="saveProjectFromPdf()">Save as Project</button>
+                </div>
+            `;
+        }
+
+        function updatePdfInstructionsProgress() {
+            const checkboxes = document.querySelectorAll('#pdf-instructions-list .step-checkbox');
+            const completed = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const total = checkboxes.length;
+            const progressSpan = document.getElementById('pdf-instructions-progress');
+            
+            if (progressSpan) {
+                progressSpan.textContent = `${completed} of ${total} steps completed`;
+            }
+
+            // Update visual state of completed items
+            checkboxes.forEach((checkbox, index) => {
+                const stepItem = document.getElementById(`pdf-step-${index}`);
+                if (stepItem) {
+                    if (checkbox.checked) {
+                        stepItem.classList.add('completed');
+                    } else {
+                        stepItem.classList.remove('completed');
+                    }
+                }
+            });
+        }
+
+        function showPdfError(message) {
+            const errorDiv = document.getElementById('pdf-error');
+            errorDiv.innerHTML = `<div class="error-message">${escapeHtml(message)}</div>`;
+            errorDiv.classList.remove('hidden');
+            document.getElementById('pdf-form-actions').classList.remove('hidden');
+        }
+
+        function saveProjectFromPdf() {
+            if (!currentPdfFormData) return;
+
+            const guide = currentPdfFormData.patternGuide;
+            const formData = {
+                name: currentPdfFormData.fileName.replace('.pdf', '') || 'Crochet Project from PDF',
+                pattern: guide.instructions.join('\n'),
+                yarn: guide.yarnRecommendation || '',
+                hookSize: guide.hookRecommendation || '',
+                status: 'planned',
+                progress: 0,
+                notes: `PDF Source: ${currentPdfFormData.fileName}\n\nSkill Level: ${guide.skillLevel}\nEstimated Time: ${guide.estimatedTime}\n\nFull PDF text available in notes.`,
+                startDate: '',
+                completionDate: '',
+            };
+
+            // Add extracted images as progress pictures
+            if (currentPdfFormData.images && currentPdfFormData.images.length > 0) {
+                formData.progressPictures = currentPdfFormData.images.map((img, idx) => ({
+                    id: Date.now().toString() + idx,
+                    data: img.data,
+                    uploadedAt: new Date().toISOString()
+                }));
+            }
+
+            const projects = getProjects();
+            const newProject = {
+                ...formData,
+                id: Date.now().toString(),
+                createdAt: new Date().toISOString(),
+            };
+            projects.push(newProject);
+            saveProjects(projects);
+            renderProjects();
+            closePdfForm();
+        }
+
+        function extractVideoId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function getYouTubeThumbnail(videoId, quality = 'maxresdefault') {
+            // Quality options: maxresdefault, hqdefault, mqdefault, sddefault
+            return `https://img.youtube.com/vi/${videoId}/${quality}.jpg`;
+        }
+
+        async function handleYouTubeSubmit(event) {
+            event.preventDefault();
+            const url = document.getElementById('youtube-url').value;
+            const videoId = extractVideoId(url);
+
+            if (!videoId) {
+                showYouTubeError('Invalid YouTube URL. Please enter a valid YouTube video URL.');
+                return;
+            }
+
+            const loadingDiv = document.getElementById('youtube-loading');
+            const errorDiv = document.getElementById('youtube-error');
+            const patternContainer = document.getElementById('pattern-guide-container');
+            const formActions = document.getElementById('youtube-form-actions');
+
+            // Show loading
+            loadingDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            patternContainer.classList.add('hidden');
+            formActions.classList.add('hidden');
+
+            try {
+                // Process the video
+                const result = await processYouTubeVideo(videoId, url);
+                currentVideoData = result;
+
+                // Display the pattern guide
+                displayPatternGuide(result);
+                patternContainer.classList.remove('hidden');
+                formActions.classList.remove('hidden');
+            } catch (error) {
+                showYouTubeError(error.message || 'Failed to process video. Please try again.');
+            } finally {
+                loadingDiv.classList.add('hidden');
+            }
+        }
+
+        async function processYouTubeVideo(videoId, url) {
+            // In a real implementation, this would call a backend API
+            // For now, we'll simulate the process and show a pattern guide
+            
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // In production, you would:
+            // 1. Fetch video metadata from YouTube API
+            // 2. Get video transcript (if available)
+            // 3. Use AI service (OpenAI, etc.) to summarize and extract pattern
+            // 4. Format as crochet instructions
+
+            // For demo purposes, we'll create a mock response
+            // Replace this with actual API calls in production
+            
+            const mockData = {
+                videoId: videoId,
+                videoUrl: url,
+                thumbnailUrl: getYouTubeThumbnail(videoId),
+                title: 'Crochet Tutorial Video',
+                summary: 'This video demonstrates how to create a beautiful crochet project. The instructor walks through the pattern step by step, explaining each technique clearly.',
+                patternGuide: {
+                    materials: [
+                        'Yarn (medium weight recommended)',
+                        'Crochet hook (size will vary based on yarn)',
+                        'Scissors',
+                        'Yarn needle'
+                    ],
+                    skillLevel: 'Intermediate',
+                    estimatedTime: '2-3 hours',
+                    instructions: [
+                        'Start with a magic ring or chain 4 and join to form a ring',
+                        'Round 1: Work 8 single crochets into the ring',
+                        'Round 2: Work 2 single crochets into each stitch (16 stitches)',
+                        'Round 3: *Single crochet, 2 single crochets in next stitch* repeat around (24 stitches)',
+                        'Continue increasing following the pattern until desired size',
+                        'Finish off and weave in ends'
+                    ],
+                    tips: [
+                        'Keep your tension consistent throughout',
+                        'Use stitch markers to track your rounds',
+                        'Count your stitches regularly to ensure accuracy'
+                    ],
+                    yarnRecommendation: 'Medium weight yarn (Category 4) works best for this pattern',
+                    hookRecommendation: '5.5mm (I-9) hook recommended, but adjust based on your yarn'
+                }
+            };
+
+            return mockData;
+        }
+
+        function displayPatternGuide(data) {
+            const container = document.getElementById('pattern-guide-container');
+            const guide = data.patternGuide;
+
+            const fallbackThumbnail = data.videoId ? getYouTubeThumbnail(data.videoId, 'hqdefault') : '';
+            container.innerHTML = `
+                <div class="video-info">
+                    ${data.thumbnailUrl ? `
+                    <div class="video-thumbnail-container">
+                        <img src="${escapeHtml(data.thumbnailUrl)}" alt="Video thumbnail" class="video-thumbnail" onerror="this.src='${escapeHtml(fallbackThumbnail)}'; this.onerror=null;">
+                    </div>
+                    ` : ''}
+                    <h4>📹 Video Summary</h4>
+                    <p><strong>Title:</strong> ${escapeHtml(data.title)}</p>
+                    <p>${escapeHtml(data.summary)}</p>
+                </div>
+                <div class="pattern-guide">
+                    <h3>🧶 Crochet Pattern Guide</h3>
+                    
+                    <div class="pattern-section">
+                        <h4>📋 Materials Needed</h4>
+                        <ul>
+                            ${guide.materials.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="pattern-section">
+                        <h4>📊 Project Details</h4>
+                        <p><strong>Skill Level:</strong> ${escapeHtml(guide.skillLevel)}</p>
+                        <p><strong>Estimated Time:</strong> ${escapeHtml(guide.estimatedTime)}</p>
+                    </div>
+
+                    ${guide.yarnRecommendation ? `
+                    <div class="pattern-section">
+                        <h4>🧵 Yarn Recommendation</h4>
+                        <p>${escapeHtml(guide.yarnRecommendation)}</p>
+                    </div>
+                    ` : ''}
+
+                    ${guide.hookRecommendation ? `
+                    <div class="pattern-section">
+                        <h4>🪝 Hook Recommendation</h4>
+                        <p>${escapeHtml(guide.hookRecommendation)}</p>
+                    </div>
+                    ` : ''}
+
+                    <div class="pattern-section">
+                        <h4>📝 Step-by-Step Instructions</h4>
+                        <ol>
+                            ${guide.instructions.map(step => `<li>${escapeHtml(step)}</li>`).join('')}
+                        </ol>
+                    </div>
+
+                    ${guide.tips && guide.tips.length > 0 ? `
+                    <div class="pattern-section">
+                        <h4>💡 Tips & Tricks</h4>
+                        <ul>
+                            ${guide.tips.map(tip => `<li>${escapeHtml(tip)}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                </div>
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn-cancel" onclick="closeYouTubeForm()">Cancel</button>
+                    <button type="button" class="btn-submit" onclick="saveProjectFromVideo()">Save as Project</button>
+                </div>
+            `;
+        }
+
+        function showYouTubeError(message) {
+            const errorDiv = document.getElementById('youtube-error');
+            errorDiv.innerHTML = `<div class="error-message">${escapeHtml(message)}</div>`;
+            errorDiv.classList.remove('hidden');
+            document.getElementById('youtube-form-actions').classList.remove('hidden');
+        }
+
+        function saveProjectFromVideo() {
+            if (!currentVideoData) return;
+
+            const guide = currentVideoData.patternGuide;
+            const formData = {
+                name: currentVideoData.title || 'Crochet Project from YouTube',
+                pattern: guide.instructions.join('\n'),
+                yarn: guide.yarnRecommendation || '',
+                hookSize: guide.hookRecommendation || '',
+                status: 'planned',
+                progress: 0,
+                notes: `Video URL: ${currentVideoData.videoUrl}\n\nSummary: ${currentVideoData.summary}\n\nSkill Level: ${guide.skillLevel}\nEstimated Time: ${guide.estimatedTime}\n\nTips:\n${(guide.tips || []).join('\n')}`,
+                startDate: '',
+                completionDate: '',
+                thumbnailUrl: currentVideoData.thumbnailUrl || '',
+                videoUrl: currentVideoData.videoUrl || '',
+            };
+
+            const projects = getProjects();
+            const newProject = {
+                ...formData,
+                id: Date.now().toString(),
+                createdAt: new Date().toISOString(),
+            };
+            projects.push(newProject);
+            saveProjects(projects);
+            renderProjects();
+            closeYouTubeForm();
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                pattern: document.getElementById('pattern').value,
+                yarn: document.getElementById('yarn').value,
+                hookSize: document.getElementById('hookSize').value,
+                status: document.getElementById('status').value,
+                progress: parseInt(document.getElementById('progress').value) || 0,
+                notes: document.getElementById('notes').value,
+                startDate: document.getElementById('startDate').value,
+                completionDate: document.getElementById('completionDate').value,
+                sourceUrl: document.getElementById('sourceUrl').value,
+            };
+
+            // Add PDF if uploaded
+            if (currentPdfData) {
+                formData.patternPdf = {
+                    data: currentPdfData,
+                    fileName: currentPdfFileName || 'pattern.pdf',
+                    uploadedAt: new Date().toISOString()
+                };
+            }
+
+            const projects = getProjects();
+
+            if (editingProjectId) {
+                const index = projects.findIndex(p => p.id === editingProjectId);
+                if (index !== -1) {
+                    // If no new PDF uploaded, keep existing PDF
+                    if (!currentPdfData && projects[index].patternPdf) {
+                        formData.patternPdf = projects[index].patternPdf;
+                    }
+                    projects[index] = { ...projects[index], ...formData };
+                }
+            } else {
+                const newProject = {
+                    ...formData,
+                    id: Date.now().toString(),
+                    createdAt: new Date().toISOString(),
+                };
+                projects.push(newProject);
+            }
+
+            saveProjects(projects);
+            renderProjects();
+            closeForm();
+        }
+
+        function deleteProject(id) {
+            if (confirm('Are you sure you want to delete this project?')) {
+                const projects = getProjects();
+                const filtered = projects.filter(p => p.id !== id);
+                saveProjects(filtered);
+                renderProjects();
+            }
+        }
+
+        function getStatusClass(status) {
+            const statusMap = {
+                'in-progress': 'status-in-progress',
+                'completed': 'status-completed',
+                'on-hold': 'status-on-hold',
+                'planned': 'status-planned',
+            };
+            return statusMap[status] || 'status-planned';
+        }
+
+        function getStatusLabel(status) {
+            const labelMap = {
+                'in-progress': 'In Progress',
+                'completed': 'Completed',
+                'on-hold': 'On Hold',
+                'planned': 'Planned',
+            };
+            return labelMap[status] || 'Planned';
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        function parseSteps(pattern) {
+            if (!pattern) return [];
+            
+            // Split by newlines and filter out empty lines
+            let steps = pattern.split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+            
+            // If steps look like numbered list, clean them up
+            steps = steps.map(step => {
+                // Remove leading numbers and dots (e.g., "1. ", "2. ", etc.)
+                return step.replace(/^\d+[\.\)]\s*/, '');
+            });
+            
+            return steps;
+        }
+
+        function getCompletedSteps(project) {
+            return project.completedSteps || [];
+        }
+
+        function toggleStep(projectId, stepIndex) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            if (!project.completedSteps) {
+                project.completedSteps = [];
+            }
+
+            const index = project.completedSteps.indexOf(stepIndex);
+            if (index > -1) {
+                project.completedSteps.splice(index, 1);
+            } else {
+                project.completedSteps.push(stepIndex);
+                project.completedSteps.sort((a, b) => a - b);
+            }
+
+            // Update progress percentage
+            const steps = parseSteps(project.pattern);
+            if (steps.length > 0) {
+                project.progress = Math.round((project.completedSteps.length / steps.length) * 100);
+            }
+
+            saveProjects(projects);
+            renderProjects();
+        }
+
+        function resetSteps(projectId) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            project.completedSteps = [];
+            project.progress = 0;
+
+            saveProjects(projects);
+            renderProjects();
+        }
+
+        function rateProject(projectId, rating) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            project.rating = rating;
+            saveProjects(projects);
+            renderProjects();
+        }
+
+        function toggleFavorite(projectId) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            project.isFavorite = !project.isFavorite;
+            saveProjects(projects);
+            renderProjects();
+        }
+
+        function renderStars(rating, projectId) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            
+            let starsHtml = '';
+            
+            // Full stars
+            for (let i = 0; i < fullStars; i++) {
+                starsHtml += `<span class="star active" data-rating="${i + 1}" data-project-id="${projectId}">★</span>`;
+            }
+            
+            // Half star
+            if (hasHalfStar) {
+                starsHtml += `<span class="star active" data-rating="${fullStars + 0.5}" data-project-id="${projectId}">★</span>`;
+            }
+            
+            // Empty stars
+            for (let i = 0; i < emptyStars; i++) {
+                const starRating = fullStars + (hasHalfStar ? 1 : 0) + i + 1;
+                starsHtml += `<span class="star" data-rating="${starRating}" data-project-id="${projectId}">★</span>`;
+            }
+            
+            return starsHtml;
+        }
+
+        function handleImageUpload(projectId, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Check if file is an image
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload an image file.');
+                return;
+            }
+
+            // Check file size (limit to 2MB to avoid localStorage issues)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Image size must be less than 2MB. Please compress the image and try again.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                addProgressPicture(projectId, imageData);
+                // Reset the input so the same file can be uploaded again if needed
+                event.target.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addProgressPicture(projectId, imageData) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            if (!project.progressPictures) {
+                project.progressPictures = [];
+            }
+
+            project.progressPictures.push({
+                id: Date.now().toString(),
+                data: imageData,
+                uploadedAt: new Date().toISOString()
+            });
+
+            saveProjects(projects);
+            renderProjects();
+        }
+
+        function deleteProgressPicture(projectId, pictureId) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === projectId);
+            if (!project || !project.progressPictures) return;
+
+            // If deleting the thumbnail picture, remove thumbnail reference
+            if (project.thumbnailPictureId === pictureId) {
+                project.thumbnailPictureId = null;
+                project.thumbnailUrl = null;
+            }
+
+            project.progressPictures = project.progressPictures.filter(p => p.id !== pictureId);
+            saveProjects(projects);
+            renderProjects();
+        }
+
+        function setProgressPictureAsThumbnail(projectId, pictureId) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === projectId);
+            if (!project || !project.progressPictures) return;
+
+            const picture = project.progressPictures.find(p => p.id === pictureId);
+            if (!picture) return;
+
+            // Set this picture as the thumbnail
+            project.thumbnailPictureId = pictureId;
+            project.thumbnailUrl = picture.data;
+
+            saveProjects(projects);
+            renderProjects();
+        }
+
+        function removeThumbnail(projectId) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            project.thumbnailPictureId = null;
+            // Keep thumbnailUrl if it was from YouTube, otherwise remove it
+            if (!project.videoUrl) {
+                project.thumbnailUrl = null;
+            }
+
+            saveProjects(projects);
+            renderProjects();
+        }
+
+        function openPictureModal(imageData) {
+            // Remove existing modal if any
+            const existingModal = document.querySelector('.picture-modal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            const modal = document.createElement('div');
+            modal.className = 'picture-modal';
+            modal.innerHTML = `
+                <button class="picture-modal-close" onclick="this.parentElement.remove()">×</button>
+                <img src="${escapeHtml(imageData)}" alt="Progress picture">
+            `;
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+
+            document.body.appendChild(modal);
+        }
+
+        function renderProjects() {
+            const allProjects = getProjects();
+            const filteredProjects = searchProjects(allProjects, searchQuery);
+            const grid = document.getElementById('projects-grid');
+            const emptyState = document.getElementById('empty-state');
+            const noResults = document.getElementById('no-results');
+            const searchResultsInfo = document.getElementById('search-results-info');
+
+            grid.innerHTML = '';
+
+            // Update search results info
+            if (searchResultsInfo) {
+                if (searchQuery) {
+                    searchResultsInfo.innerHTML = `
+                        Showing <strong>${filteredProjects.length}</strong> of <strong>${allProjects.length}</strong> projects
+                        ${searchQuery ? ` matching "<strong>${escapeHtml(searchQuery)}</strong>"` : ''}
+                    `;
+                    searchResultsInfo.style.display = 'block';
+                } else {
+                    searchResultsInfo.style.display = 'none';
+                }
+            }
+
+            if (allProjects.length === 0) {
+                emptyState.classList.remove('hidden');
+                grid.classList.add('hidden');
+                if (noResults) noResults.classList.add('hidden');
+            } else if (filteredProjects.length === 0 && searchQuery) {
+                emptyState.classList.add('hidden');
+                grid.classList.add('hidden');
+                if (noResults) {
+                    noResults.classList.remove('hidden');
+                    noResults.innerHTML = `
+                        <h2>No projects found</h2>
+                        <p>No projects match "<strong>${escapeHtml(searchQuery)}</strong>"</p>
+                        <p style="margin-top: 15px; font-size: 0.9rem; color: #999;">Try different keywords or <button onclick="clearSearch()" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 5px;">clear search</button></p>
+                    `;
+                }
+            } else {
+                emptyState.classList.add('hidden');
+                grid.classList.remove('hidden');
+                if (noResults) noResults.classList.add('hidden');
+
+                filteredProjects.forEach(project => {
+                    const card = document.createElement('div');
+                    card.className = 'project-card';
+                    
+                    const steps = parseSteps(project.pattern);
+                    const completedSteps = getCompletedSteps(project);
+                    const hasSteps = steps.length > 0;
+                    
+                    const currentRating = project.rating || 0;
+                    const isFavorite = project.isFavorite || false;
+                    
+                    // Determine which thumbnail to show (progress picture takes priority if set)
+                    const displayThumbnail = project.thumbnailPictureId 
+                        ? project.progressPictures?.find(p => p.id === project.thumbnailPictureId)?.data
+                        : project.thumbnailUrl;
+
+                    card.innerHTML = `
+                        ${displayThumbnail ? `<img src="${escapeHtml(displayThumbnail)}" alt="Project thumbnail" class="project-thumbnail" onerror="this.style.display='none'">` : ''}
+                        <div class="project-header-actions">
+                            <div class="project-title-wrapper">
+                                <h3>${escapeHtml(project.name)}</h3>
+                            </div>
+                            <button class="favorite-btn ${isFavorite ? 'active' : ''}" data-project-id="${project.id}" title="${isFavorite ? 'Remove from favorites' : 'Add to favorites'}">
+                                ${isFavorite ? '❤️' : '🤍'}
+                            </button>
+                        </div>
+                        ${project.videoUrl ? `<div class="project-info"><strong>Source:</strong> <a href="${escapeHtml(project.videoUrl)}" target="_blank" style="color: #667eea;">YouTube Video</a></div>` : ''}
+                        ${project.sourceUrl && !project.videoUrl ? `<div class="project-info"><strong>Source:</strong> <a href="${escapeHtml(project.sourceUrl)}" target="_blank" style="color: #667eea;">${escapeHtml(project.sourceUrl)}</a></div>` : ''}
+                        ${project.patternPdf ? `<div class="project-info"><strong>Pattern PDF:</strong> <a href="${escapeHtml(project.patternPdf.data)}" target="_blank" style="color: #667eea;">📄 ${escapeHtml(project.patternPdf.fileName || 'pattern.pdf')}</a></div>` : ''}
+                        <div class="project-rating">
+                            <div class="rating-header">
+                                <span class="rating-label">Rating:</span>
+                                <div class="star-rating" data-project-id="${project.id}">
+                                    ${renderStars(currentRating, project.id)}
+                                </div>
+                            </div>
+                            ${currentRating > 0 ? `<div style="font-size: 0.85rem; color: #666; margin-top: 5px;">${currentRating} out of 5 stars</div>` : '<div style="font-size: 0.85rem; color: #999; margin-top: 5px;">Not rated yet</div>'}
+                        </div>
+                        ${project.pattern && !hasSteps ? `<div class="project-info"><strong>Pattern:</strong> ${escapeHtml(project.pattern)}</div>` : ''}
+                        ${project.yarn ? `<div class="project-info"><strong>Yarn:</strong> ${escapeHtml(project.yarn)}</div>` : ''}
+                        ${project.hookSize ? `<div class="project-info"><strong>Hook Size:</strong> ${escapeHtml(project.hookSize)}</div>` : ''}
+                        ${project.progress !== undefined && project.progress !== null ? `
+                            <div class="project-info">
+                                <strong>Progress:</strong> ${project.progress}%
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${project.progress}%"></div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="project-info">
+                            <span class="status-badge ${getStatusClass(project.status)}">
+                                ${getStatusLabel(project.status)}
+                            </span>
+                        </div>
+                        ${project.startDate ? `<div class="project-info"><strong>Started:</strong> ${formatDate(project.startDate)}</div>` : ''}
+                        ${project.completionDate ? `<div class="project-info"><strong>Completed:</strong> ${formatDate(project.completionDate)}</div>` : ''}
+                        ${hasSteps ? `
+                        <div class="steps-section">
+                            <div class="steps-header">
+                                <h4>📝 Steps</h4>
+                                <button class="reset-steps-btn" data-project-id="${project.id}" title="Reset all steps">
+                                    🔄 Reset
+                                </button>
+                            </div>
+                            <div class="steps-progress">
+                                ${completedSteps.length} of ${steps.length} steps completed
+                            </div>
+                            <ul class="steps-list">
+                                ${steps.map((step, index) => `
+                                    <li class="step-item ${completedSteps.includes(index) ? 'completed' : ''}">
+                                        <input 
+                                            type="checkbox" 
+                                            class="step-checkbox" 
+                                            ${completedSteps.includes(index) ? 'checked' : ''}
+                                            data-project-id="${project.id}"
+                                            data-step-index="${index}"
+                                        >
+                                        <span class="step-text">${escapeHtml(step)}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        ` : ''}
+                        <div class="progress-pictures-section">
+                            <div class="progress-pictures-header">
+                                <h4>📸 Progress Pictures</h4>
+                                <div class="file-input-wrapper">
+                                    <button class="upload-picture-btn" onclick="document.getElementById('file-input-${project.id}').click()">
+                                        + Upload Picture
+                                    </button>
+                                    <input 
+                                        type="file" 
+                                        id="file-input-${project.id}"
+                                        accept="image/*"
+                                        style="display: none;"
+                                        onchange="handleImageUpload('${project.id}', event)"
+                                    >
+                                </div>
+                            </div>
+                            ${project.progressPictures && project.progressPictures.length > 0 ? `
+                                <div class="pictures-gallery">
+                                    ${project.progressPictures.map(picture => {
+                                        const isThumbnail = project.thumbnailPictureId === picture.id;
+                                        return `
+                                        <div class="picture-item ${isThumbnail ? 'thumbnail' : ''}">
+                                            ${isThumbnail ? '<span class="thumbnail-badge">Thumbnail</span>' : ''}
+                                            <img 
+                                                src="${escapeHtml(picture.data)}" 
+                                                alt="Progress picture"
+                                                onclick="openPictureModal('${escapeHtml(picture.data)}')"
+                                            >
+                                            <button 
+                                                class="picture-delete-btn"
+                                                onclick="deleteProgressPicture('${project.id}', '${picture.id}')"
+                                                title="Delete picture"
+                                            >
+                                                ×
+                                            </button>
+                                            ${!isThumbnail ? `
+                                            <button 
+                                                class="picture-set-thumbnail-btn"
+                                                onclick="setProgressPictureAsThumbnail('${project.id}', '${picture.id}')"
+                                                title="Set as project thumbnail"
+                                            >
+                                                📌 Set as Thumbnail
+                                            </button>
+                                            ` : `
+                                            <button 
+                                                class="picture-set-thumbnail-btn"
+                                                onclick="removeThumbnail('${project.id}')"
+                                                title="Remove as thumbnail"
+                                                style="background: rgba(108, 117, 125, 0.9);"
+                                            >
+                                                Remove Thumbnail
+                                            </button>
+                                            `}
+                                        </div>
+                                    `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="empty-pictures">
+                                    No progress pictures yet. Click "Upload Picture" to add one!
+                                </div>
+                            `}
+                        </div>
+                        <div class="project-actions">
+                            <button class="btn btn-edit" data-project-id="${project.id}">Edit</button>
+                            <button class="btn btn-delete" onclick="deleteProject('${project.id}')">Delete</button>
+                        </div>
+                    `;
+                    
+                    const editBtn = card.querySelector('.btn-edit');
+                    editBtn.addEventListener('click', () => openForm(project));
+                    
+                    // Add event listeners for star rating
+                    const stars = card.querySelectorAll('.star');
+                    stars.forEach(star => {
+                        star.addEventListener('click', () => {
+                            const projectId = star.getAttribute('data-project-id');
+                            const rating = parseFloat(star.getAttribute('data-rating'));
+                            rateProject(projectId, rating);
+                        });
+                    });
+                    
+                    // Add event listener for favorite button
+                    const favoriteBtn = card.querySelector('.favorite-btn');
+                    if (favoriteBtn) {
+                        favoriteBtn.addEventListener('click', () => {
+                            const projectId = favoriteBtn.getAttribute('data-project-id');
+                            toggleFavorite(projectId);
+                        });
+                    }
+                    
+                    // Add event listeners for step checkboxes
+                    if (hasSteps) {
+                        const checkboxes = card.querySelectorAll('.step-checkbox');
+                        checkboxes.forEach(checkbox => {
+                            checkbox.addEventListener('change', () => {
+                                const projectId = checkbox.getAttribute('data-project-id');
+                                const stepIndex = parseInt(checkbox.getAttribute('data-step-index'));
+                                toggleStep(projectId, stepIndex);
+                            });
+                        });
+                        
+                        const resetBtn = card.querySelector('.reset-steps-btn');
+                        resetBtn.addEventListener('click', () => {
+                            const projectId = resetBtn.getAttribute('data-project-id');
+                            if (confirm('Reset all steps for this project?')) {
+                                resetSteps(projectId);
+                            }
+                        });
+                    }
+                    
+                    grid.appendChild(card);
+                });
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Make functions globally available for onclick handlers
+        window.openChoiceModal = openChoiceModal;
+        window.closeChoiceModal = closeChoiceModal;
+        window.openYouTubeForm = openYouTubeForm;
+        window.closeYouTubeForm = closeYouTubeForm;
+        window.handleYouTubeSubmit = handleYouTubeSubmit;
+        window.saveProjectFromVideo = saveProjectFromVideo;
+        window.openForm = openForm;
+        window.closeForm = closeForm;
+        window.handleSubmit = handleSubmit;
+        window.deleteProject = deleteProject;
+        window.handleImageUpload = handleImageUpload;
+        window.deleteProgressPicture = deleteProgressPicture;
+        window.openPictureModal = openPictureModal;
+        window.clearSearch = clearSearch;
+        window.setProgressPictureAsThumbnail = setProgressPictureAsThumbnail;
+        window.removeThumbnail = removeThumbnail;
+        window.handlePdfUpload = handlePdfUpload;
+        window.removePdfFile = removePdfFile;
+        window.openPdfForm = openPdfForm;
+        window.closePdfForm = closePdfForm;
+        window.handlePdfFormSubmit = handlePdfFormSubmit;
+        window.handlePdfFileSelect = handlePdfFileSelect;
+        window.saveProjectFromPdf = saveProjectFromPdf;
+        window.toggleApiKeySection = toggleApiKeySection;
+        window.saveApiKey = saveApiKey;
+        window.updatePdfInstructionsProgress = updatePdfInstructionsProgress;
+    </script>
+</body>
+</html>
+
